@@ -1,0 +1,67 @@
+#include "scanner.h"
+
+
+void readFile(char* name,int* data)
+{
+    FILE *ptr = fopen ( name , "r" );
+    testFail( ptr != NULL , "open input file  error" );
+
+    for( int probNum = 0 ; probNum < 1000 ; ++probNum )  /* probNum­ì1000¡A§ï¬°1 */ 
+    {
+        char buff[100] = {};
+        testFail( NULL != fgets( buff , 100 , ptr ) , "fgets error");
+
+        for ( int i = 0 ; i < 50 ; ++i )
+        {
+            int n = 0 , count = 1;
+            char c = 0;
+
+            char buff2[200] = {};
+            char* g = fgets( buff2 , 200 , ptr );
+            int offset=0;
+            while ( sscanf ( g , " %d%c%n" , &n , &c , &offset ) )
+            {
+		      	if(offset == 0)
+		      	    g += 1;
+		      	else
+				    g += offset;    
+				    
+                data[ probNum * 50 * 14 + i * 14 + count ] = n;
+                
+  				if ( c == 10 || c == 13 )
+                {
+                    data[ probNum * 50 * 14 + i * 14 ] = count;
+                    break;
+                }
+                count++;
+            }
+        }
+    }
+
+    fclose(ptr);
+    
+   /* FILE *ptr2 =fopen("predict_method.csv","r");
+    testFail(ptr2!=NULL,"open predict_method file error");
+    
+    char buff3[1000];
+    fscanf(ptr2,"%s",buff3);
+    char pred_method[1000];
+	for (int p=0;p<1000;p++)
+	{
+	    pred_method[p]=buff3[p];
+    }
+	fclose(ptr2); */
+
+}
+
+void getData ( int* _data , int probNum , int* dest )
+{
+    probNum--;
+
+    memcpy( dest , _data+50*14*probNum , sizeof(int)*50*14 );
+
+    return ;
+        
+}
+
+
